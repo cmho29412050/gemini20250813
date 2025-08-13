@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini 的教育革命</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            @apply bg-gray-50 text-gray-800;
+        }
+        .card {
+            @apply bg-white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .nav-bg {
+            @apply bg-white/90 backdrop-blur-sm;
+        }
+        .tab-button, .companion-tab-button {
+            transition: all 0.3s;
+        }
+        .tab-button.active, .companion-tab-button.active {
+            border-bottom-color: #4f46e5;
+            color: #4f46e5;
+            font-weight: 700;
+        }
+        .accordion-header {
+            cursor: pointer;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4f46e5;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .response-container {
+            position: relative;
+            margin-top: 2rem;
+        }
+        .response-content {
+            white-space: pre-wrap;
+            @apply bg-gray-50 border border-gray-200 text-gray-800;
+            border-radius: 8px;
+            padding: 16px;
+            line-height: 1.7;
+            font-family: monospace;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            @apply bg-gray-200 text-gray-600;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+        .copy-btn:hover {
+            @apply bg-gray-300;
+        }
+        .nav-link.active {
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        .chat-bubble {
+            @apply px-4 py-2 rounded-lg inline-block max-w-sm;
+        }
+        .user-bubble {
+            @apply bg-indigo-500 text-white;
+        }
+        .ai-bubble {
+            @apply bg-gray-200 text-gray-800;
+        }
+        .quiz-option.correct {
+            background-color: #dcfce7;
+            border-color: #22c55e;
+        }
+        .quiz-option.incorrect {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav id="navbar" class="nav-bg sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <a href="#" class="font-bold text-xl">Gemini 教育革命</a>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-center space-x-4">
+                        <a href="#concepts" class="nav-link px-3 py-2 rounded-md text-sm font-medium hover:text-indigo-600">核心概念</a>
+                        <a href="#lesson-planner" class="nav-link px-3 py-2 rounded-md text-sm font-medium hover:text-indigo-600">教學設計</a>
+                        <a href="#material-generator" class="nav-link px-3 py-2 rounded-md text-sm font-medium hover:text-indigo-600">教材產生</a>
+                        <a href="#learning-companion" class="nav-link px-3 py-2 rounded-md text-sm font-medium hover:text-indigo-600">學習夥伴</a>
+                        <a href="#role-play" class="nav-link px-3 py-2 rounded-md text-sm font-medium hover:text-indigo-600">角色扮演</a>
+                        <a href="#mindfulness-guide" class="nav-link px-3 py-2 rounded-md text-sm font-medium hover:text-indigo-600">靜心引導</a>
+                        <a href="#ethics" class="nav-link px-3 py-2 rounded-md text-sm font-medium hover:text-indigo-600">倫理風險</a>
+                    </div>
+                </div>
+                <div class="-mr-2 flex md:hidden">
+                    <button id="hamburger-btn" type="button" class="bg-gray-100 inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-800 hover:bg-gray-200 focus:outline-none" aria-controls="mobile-menu" aria-expanded="false">
+                        <span class="sr-only">Open main menu</span>
+                        <svg class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                        <svg class="hidden h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="md:hidden hidden" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#concepts" class="nav-link block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100">核心概念</a>
+                <a href="#lesson-planner" class="nav-link block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100">教學設計</a>
+                <a href="#material-generator" class="nav-link block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100">教材產生</a>
+                <a href="#learning-companion" class="nav-link block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100">學習夥伴</a>
+                <a href="#role-play" class="nav-link block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100">角色扮演</a>
+                <a href="#mindfulness-guide" class="nav-link block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100">靜心引導</a>
+                <a href="#ethics" class="nav-link block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100">倫理風險</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-4 sm:p-6 md:p-8">
+
+        <header class="text-center my-16">
+            <h1 class="text-4xl md:text-5xl font-bold mb-3">Gemini 的教育革命</h1>
+            <p class="text-lg text-gray-600 max-w-3xl mx-auto">一個為教育工作者設計的互動指南，探索 AI 如何轉變教學、賦能學習，並共同應對挑戰。</p>
+        </header>
+
+        <section id="concepts" class="mb-20 pt-16 -mt-16">
+            <h2 class="text-3xl font-bold text-center mb-10">核心概念一覽</h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="card p-6 text-center">
+                    <div class="text-4xl mb-3">⚙️</div><h3 class="font-bold text-xl mb-3 text-indigo-600">技術基礎</h3><p class="text-gray-600">原生多模態，能同時理解文字、圖片、程式碼與影音，並透過龐大上下文視窗進行深度分析。</p>
+                </div>
+                <div class="card p-6 text-center">
+                    <div class="text-4xl mb-3">🧑‍🏫</div><h3 class="font-bold text-xl mb-3 text-indigo-600">轉變教育者角色</h3><p class="text-gray-600">從「資訊傳遞者」轉變為「學習體驗建築師」，專注於啟發與引導，而非重複性工作。</p>
+                </div>
+                <div class="card p-6 text-center">
+                    <div class="text-4xl mb-3">🎓</div><h3 class="font-bold text-xl mb-3 text-indigo-600">賦能學習者</h3><p class="text-gray-600">提供個人化學習路徑與即時輔導，培養學生自主學習、後設認知與解決問題的能力。</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="lesson-planner" class="mb-20 pt-16 -mt-16">
+            <h2 class="text-3xl font-bold text-center mb-10">✨ AI 教學設計師</h2>
+            <div class="card p-6 md:p-8">
+                <div class="grid md:grid-cols-3 gap-6 mb-6">
+                    <div>
+                        <label for="topic" class="block text-sm font-medium text-gray-700 mb-1">教學主題</label>
+                        <input type="text" id="topic" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="例如：餐旅業的員工激勵">
+                    </div>
+                    <div>
+                        <label for="grade" class="block text-sm font-medium text-gray-700 mb-1">適用對象</label>
+                        <select id="grade" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 bg-gray-100" disabled>
+                            <option>大學生</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="model" class="block text-sm font-medium text-gray-700 mb-1">教學模型</label>
+                        <select id="model" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                            <option>5E 教學法</option><option>專題式學習 (PBL)</option><option>個案教學法</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="text-center"><button id="generate-plan-btn" class="bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-indigo-700 transition-colors shadow-lg">🚀 生成教案</button></div>
+                <div id="loader" class="loader hidden"></div>
+                <div id="gemini-response-container" class="response-container hidden"><button class="copy-btn" onclick="copyToClipboard(this, 'gemini-response')">複製</button><div id="gemini-response" class="response-content"></div></div>
+            </div>
+        </section>
+
+        <section id="material-generator" class="mb-20 pt-16 -mt-16">
+            <h2 class="text-3xl font-bold text-center mb-10">✨ AI 教材產生器</h2>
+            <div class="card p-6 md:p-8">
+                <div class="grid md:grid-cols-3 gap-6 mb-6">
+                    <div>
+                        <label for="material-topic" class="block text-sm font-medium text-gray-700 mb-1">教材主題</label>
+                        <input type="text" id="material-topic" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="例如：服務品質管理">
+                    </div>
+                    <div>
+                        <label for="material-type" class="block text-sm font-medium text-gray-700 mb-1">教材類型</label>
+                        <select id="material-type" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                            <option>個案研究 (Case Study)</option>
+                            <option>閱讀材料與重點整理</option>
+                            <option>分組討論題綱</option>
+                            <option>PowerPoint 大綱</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="material-detail-level" class="block text-sm font-medium text-gray-700 mb-1">詳細程度</label>
+                        <select id="material-detail-level" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                            <option>重點摘要</option>
+                            <option selected>標準內容</option>
+                            <option>深入探討</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <label for="material-details" class="block text-sm font-medium text-gray-700 mb-1">詳細說明 (選填)</label>
+                    <textarea id="material-details" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="可在此提供更具體的需求，例如：個案研究需包含一家五星級飯店與一家廉價航空的比較。"></textarea>
+                </div>
+                <div class="text-center">
+                    <button id="generate-material-btn" class="bg-green-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-green-700 transition-colors shadow-lg">
+                        📚 生成教材
+                    </button>
+                </div>
+                <div id="material-loader" class="loader hidden"></div>
+                <div id="material-response-container" class="response-container hidden">
+                    <button class="copy-btn" onclick="copyToClipboard(this, 'material-response')">複製</button>
+                    <div id="material-response" class="response-content"></div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="learning-companion" class="mb-20 pt-16 -mt-16">
+            <h2 class="text-3xl font-bold text-center mb-10">✨ AI 學習夥伴</h2>
+            <div class="card p-6 md:p-8">
+                <div class="border-b border-gray-200 mb-6">
+                    <nav class="flex flex-wrap -mb-px" id="companion-tabs-nav">
+                        <button data-tab="explainer" class="companion-tab-button active text-lg py-4 px-6 border-b-2 border-transparent">觀念解釋</button>
+                        <button data-tab="quizzer" class="companion-tab-button text-lg py-4 px-6 border-b-2 border-transparent">出題考我</button>
+                    </nav>
+                </div>
+                <div id="companion-tabs-content">
+                    <div id="explainer-content" class="companion-tab-content">
+                        <div class="grid md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label for="concept" class="block text-sm font-medium text-gray-700 mb-1">學習主題或觀念</label>
+                                <input type="text" id="concept" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="例如：餐旅統計的信度與效度">
+                            </div>
+                            <div>
+                                <label for="explainer-style" class="block text-sm font-medium text-gray-700 mb-1">解釋風格</label>
+                                <select id="explainer-style" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option>深入淺出</option><option>使用生活實例</option><option>學術性定義</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="text-center"><button id="generate-explanation-btn" class="bg-teal-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-teal-700 transition-colors shadow-lg">💡 生成解釋</button></div>
+                        <div id="explainer-loader" class="loader hidden"></div>
+                        <div id="explainer-response-container" class="response-container hidden"><button class="copy-btn" onclick="copyToClipboard(this, 'explainer-response')">複製</button><div id="explainer-response" class="response-content"></div></div>
+                    </div>
+                    <div id="quizzer-content" class="companion-tab-content hidden">
+                         <div class="grid md:grid-cols-3 gap-6 mb-6">
+                            <div>
+                                <label for="quiz-topic" class="block text-sm font-medium text-gray-700 mb-1">測驗主題</label>
+                                <input type="text" id="quiz-topic" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="例如：績效評估方法">
+                            </div>
+                            <div>
+                                <label for="quiz-difficulty" class="block text-sm font-medium text-gray-700 mb-1">題目難度</label>
+                                <select id="quiz-difficulty" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option>基礎</option><option selected>應用</option><option>進階</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="quiz-count" class="block text-sm font-medium text-gray-700 mb-1">題目數量</label>
+                                <select id="quiz-count" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option>3</option>
+                                    <option selected>5</option>
+                                    <option>10</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="text-center"><button id="generate-quiz-btn" class="bg-sky-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-sky-700 transition-colors shadow-lg">🎯 產生測驗</button></div>
+                        <div id="quizzer-loader" class="loader hidden"></div>
+                        <div id="quizzer-response-container" class="mt-8 hidden"></div>
+                        <div id="quiz-analysis-container" class="mt-8 hidden">
+                             <div class="text-center">
+                                <button id="analyze-quiz-btn" class="bg-yellow-500 text-white font-bold py-3 px-8 rounded-lg hover:bg-yellow-600 transition-colors shadow-lg">
+                                    🔬 分析我的弱點
+                                </button>
+                            </div>
+                            <div id="quiz-analysis-loader" class="loader hidden"></div>
+                            <div id="quiz-analysis-response-container" class="response-container hidden">
+                                <button class="copy-btn" onclick="copyToClipboard(this, 'quiz-analysis-response')">複製</button>
+                                <div id="quiz-analysis-response" class="response-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="role-play" class="mb-20 pt-16 -mt-16">
+            <h2 class="text-3xl font-bold text-center mb-10">✨ AI 角色扮演模擬器</h2>
+            <div class="card p-6 md:p-8">
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label for="roleplay-scenario" class="block text-sm font-medium text-gray-700 mb-1">模擬情境</label>
+                        <textarea id="roleplay-scenario" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="例如：你是一位飯店經理，現在要與一位經常遲到且服務態度不佳的房務員進行績效面談。"></textarea>
+                    </div>
+                    <div>
+                        <label for="roleplay-ai-role" class="block text-sm font-medium text-gray-700 mb-1">AI 扮演的角色</label>
+                        <input type="text" id="roleplay-ai-role" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="例如：經常遲到的房務員">
+                    </div>
+                </div>
+                <div class="text-center mb-8"><button id="start-roleplay-btn" class="bg-purple-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-purple-700 transition-colors shadow-lg">🎭 開始模擬</button></div>
+                <div id="roleplay-chat-container" class="hidden">
+                    <div id="roleplay-chat-box" class="h-96 overflow-y-auto p-4 border border-gray-200 rounded-lg mb-4 space-y-4"></div>
+                    <div id="roleplay-input-area" class="flex items-center space-x-2">
+                        <input type="text" id="roleplay-user-input" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="輸入你的回應...">
+                        <button id="roleplay-send-btn" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 transition-colors">傳送</button>
+                    </div>
+                    <div id="roleplay-loader" class="text-center hidden mt-2"><div class="loader"></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="mindfulness-guide" class="mb-20 pt-16 -mt-16">
+            <h2 class="text-3xl font-bold text-center mb-10">✨ AI 靜心引導員</h2>
+            <div class="card p-6 md:p-8">
+                 <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label for="mindfulness-duration" class="block text-sm font-medium text-gray-700 mb-1">引導時間</label>
+                        <select id="mindfulness-duration" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                            <option>1 分鐘</option><option selected>3 分鐘</option><option>5 分鐘</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="mindfulness-theme" class="block text-sm font-medium text-gray-700 mb-1">引導主題</label>
+                        <select id="mindfulness-theme" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                            <option>課前專注</option><option>課間放鬆</option><option>研究幸福感</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <button id="generate-mindfulness-btn" class="bg-orange-500 text-white font-bold py-3 px-8 rounded-lg hover:bg-orange-600 transition-colors shadow-lg">🧘 產生引導語</button>
+                </div>
+                <div id="mindfulness-loader" class="loader hidden"></div>
+                 <div id="mindfulness-response-container" class="response-container hidden">
+                     <button class="copy-btn" onclick="copyToClipboard(this, 'mindfulness-response')">複製</button>
+                     <div id="mindfulness-response" class="response-content"></div>
+                </div>
+                <div id="mindfulness-audio-container" class="mt-6 text-center hidden">
+                     <button id="play-mindfulness-btn" class="bg-green-500 text-white font-bold py-2 px-6 rounded-lg hover:bg-green-600 transition-colors shadow-lg flex items-center mx-auto">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        播放引導語
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="ethics" class="mb-16 pt-16 -mt-16">
+            <h2 class="text-3xl font-bold text-center mb-10">倫理風險與緩解策略</h2>
+            <div class="space-y-4 max-w-4xl mx-auto" id="accordion">
+                <div class="card"><div class="accordion-header p-6 flex justify-between items-center"><h3 class="font-bold text-xl flex items-center"><span class="mr-3 text-2xl">⚖️</span> 演算法偏見</h3><svg class="w-6 h-6 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></div><div class="accordion-content px-6 pb-6"><p class="text-gray-600"><strong>風險：</strong>AI 可能反映並延續社會偏見。<br><strong>策略：</strong>實施批判性 AI 素養課程，教導使用者質疑、驗證並從倫理上評估 AI 的輸出。</p></div></div>
+                <div class="card"><div class="accordion-header p-6 flex justify-between items-center"><h3 class="font-bold text-xl flex items-center"><span class="mr-3 text-2xl">🧠</span> 學術誠信</h3><svg class="w-6 h-6 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></div><div class="accordion-content px-6 pb-6"><p class="text-gray-600"><strong>風險：</strong>學生可能利用 AI 逃避認知工作。<br><strong>策略：</strong>重新設計評量，從衡量「知識回憶」轉向評估「應用與創造」，將 AI 定位為思考的起點。</p></div></div>
+                <div class="card"><div class="accordion-header p-6 flex justify-between items-center"><h3 class="font-bold text-xl flex items-center"><span class="mr-3 text-2xl">🌍</span> 公平與近用</h3><svg class="w-6 h-6 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></div><div class="accordion-content px-6 pb-6"><p class="text-gray-600"><strong>風險：</strong>資源差距可能擴大數位落差。<br><strong>策略：</strong>將 AI 部署與更廣泛的公平策略結合，包括基礎設施投資和持續的專業發展。</p></div></div>
+            </div>
+        </section>
+
+        <footer class="text-center mt-16 pt-8 border-t border-gray-300">
+            <p class="text-gray-600">核心任務不僅是採用一個新工具，更是建構一種人與 AI 之間的新共生關係。</p>
+            <p class="text-sm text-gray-400 mt-2">此互動網站由 AI 協作生成</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- Global Variables & Initial Setup ---
+        let roleplayHistory = [];
+        let quizState = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Navigation Logic ---
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section[id]');
+
+            hamburgerBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+                hamburgerBtn.querySelectorAll('svg').forEach(s => s.classList.toggle('hidden'));
+            });
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (!mobileMenu.classList.contains('hidden')) {
+                         hamburgerBtn.click();
+                    }
+                });
+            });
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href').substring(1) === entry.target.id) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, { rootMargin: "-40% 0px -60% 0px" });
+
+            sections.forEach(section => observer.observe(section));
+
+            // --- Event Listeners for Gemini Features ---
+            document.getElementById('generate-plan-btn').addEventListener('click', handleLessonPlan);
+            document.getElementById('generate-material-btn').addEventListener('click', handleMaterialGeneration);
+            document.getElementById('generate-explanation-btn').addEventListener('click', handleExplanation);
+            document.getElementById('generate-quiz-btn').addEventListener('click', handleQuiz);
+            document.getElementById('analyze-quiz-btn').addEventListener('click', handleQuizAnalysis);
+            document.getElementById('generate-mindfulness-btn').addEventListener('click', handleMindfulness);
+            document.getElementById('start-roleplay-btn').addEventListener('click', startRoleplay);
+            document.getElementById('roleplay-send-btn').addEventListener('click', handleRoleplayResponse);
+            document.getElementById('roleplay-user-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') handleRoleplayResponse();
+            });
+        });
+
+        // --- Gemini API Call Function ---
+        async function callGemini(prompt, retries = 3, delay = 1000) {
+            const apiKey = "AIzaSyAUOQrG0bX0tY4RvQ-CSyYFktunYaH_wcA"; // Provided by Canvas
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            const payload = { contents: [{ parts: [{ text: prompt }] }] };
+
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    const result = await response.json();
+                    if (result.candidates?.[0]?.content?.parts?.[0]?.text) {
+                        return result.candidates[0].content.parts[0].text;
+                    } else {
+                        throw new Error('Invalid response structure from Gemini API');
+                    }
+                } catch (error) {
+                    console.error(`Attempt ${i + 1} failed. Retrying in ${delay}ms...`, error);
+                    if (i === retries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+            throw new Error('Failed to get response from Gemini API after multiple retries.');
+        }
+
+        // --- Feature Handlers ---
+        async function handleLessonPlan() {
+            const topic = document.getElementById('topic').value;
+            if (!topic) { alert('請輸入教學主題！'); return; }
+            const prompt = `作為一名專業的教學設計師，請針對「${topic}」這個主題，為「${document.getElementById('grade').value}」的學生，設計一份詳細的「${document.getElementById('model').value}」教案。教案內容需包含：\n1. 教學目標\n2. 所需材料\n3. 詳細的教學步驟與活動\n4. 評量方式\n5. 預估時間分配\n請以繁體中文回答，並使用 Markdown 格式讓版面清晰。`;
+            await generateContent('generate-plan-btn', 'loader', 'gemini-response-container', 'gemini-response', prompt);
+        }
+
+        async function handleMaterialGeneration() {
+            const topic = document.getElementById('material-topic').value;
+            const type = document.getElementById('material-type').value;
+            const details = document.getElementById('material-details').value;
+            const detailLevel = document.getElementById('material-detail-level').value;
+            if (!topic) { alert('請輸入教材主題！'); return; }
+
+            let prompt = `作為一名大學的教學設計專家，請針對「${topic}」這個主題，為大學生設計一份「${type}」教材，詳細程度請設定為「${detailLevel}」。`;
+            if (details) {
+                prompt += `\n\n額外需求如下：${details}`;
+            }
+            prompt += `\n\n請以繁體中文回答，內容需具備專業性與結構性，適合用於大學課堂。`;
+
+            await generateContent('generate-material-btn', 'material-loader', 'material-response-container', 'material-response', prompt);
+        }
+
+        async function handleExplanation() {
+            const concept = document.getElementById('concept').value;
+            if (!concept) { alert('請輸入學習主題或觀念！'); return; }
+            const prompt = `請用「${document.getElementById('explainer-style').value}」的風格，簡單明瞭地解釋「${concept}」這個觀念。請用繁體中文回答。`;
+            await generateContent('generate-explanation-btn', 'explainer-loader', 'explainer-response-container', 'explainer-response', prompt);
+        }
+        
+        async function handleMindfulness() {
+            const btn = document.getElementById('generate-mindfulness-btn');
+            const loader = document.getElementById('mindfulness-loader');
+            const textContainer = document.getElementById('mindfulness-response-container');
+            const textEl = document.getElementById('mindfulness-response');
+            const audioContainer = document.getElementById('mindfulness-audio-container');
+            const playBtn = document.getElementById('play-mindfulness-btn');
+
+            setLoading(btn, loader, textContainer, true);
+            audioContainer.classList.add('hidden');
+            window.speechSynthesis.cancel(); // Stop any ongoing speech
+
+            const prompt = `請為大學課堂設計一段適合「${document.getElementById('mindfulness-theme').value}」情境的靜心引導語，長度大約為「${document.getElementById('mindfulness-duration').value}」。語氣需溫和、穩定，引導詞要清晰簡單，幫助學生將注意力帶回當下。請用繁體中文回答。`;
+            
+            try {
+                const text = await callGemini(prompt);
+                textEl.textContent = text;
+                textContainer.classList.remove('hidden');
+
+                playBtn.onclick = () => {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'zh-TW';
+                    utterance.rate = 0.7; // Slower rate
+                    utterance.pitch = 1.0; // Normal pitch
+                    window.speechSynthesis.cancel();
+                    window.speechSynthesis.speak(utterance);
+                };
+                audioContainer.classList.remove('hidden');
+                
+            } catch (error) {
+                console.error('Error in handleMindfulness:', error);
+                textEl.textContent = '抱歉，生成引導語時發生錯誤。請稍後再試。';
+                textContainer.classList.remove('hidden');
+            } finally {
+                setLoading(btn, loader, null, false);
+            }
+        }
+
+        async function handleQuiz() {
+            const topic = document.getElementById('quiz-topic').value;
+            if (!topic) { alert('請輸入測驗主題！'); return; }
+            const btn = document.getElementById('generate-quiz-btn');
+            const loader = document.getElementById('quizzer-loader');
+            const container = document.getElementById('quizzer-response-container');
+            const count = document.getElementById('quiz-count').value;
+            
+            document.getElementById('quiz-analysis-container').classList.add('hidden');
+            document.getElementById('quiz-analysis-response-container').classList.add('hidden');
+
+            setLoading(btn, loader, container, true);
+            const prompt = `請針對「${topic}」這個主題，設計一個包含${count}個「${document.getElementById('quiz-difficulty').value}」難度的選擇題測驗。請嚴格依照以下 JSON 格式回傳，不要包含任何 JSON 格式以外的文字、說明或 markdown 標籤：
+{"quiz": [{"question": "問題一", "options": ["A", "B", "C", "D"], "answerIndex": 0}]}`;
+            
+            try {
+                const rawResponse = await callGemini(prompt);
+                const cleanedResponse = rawResponse.replace(/```json/g, '').replace(/```/g, '').trim();
+                const quizData = JSON.parse(cleanedResponse);
+                renderDynamicQuiz(quizData.quiz, topic);
+                container.classList.remove('hidden');
+            } catch (error) {
+                console.error('Error calling or parsing Gemini API for quiz:', error);
+                container.innerHTML = '<p class="text-red-500">抱歉，生成測驗時發生錯誤。請稍後再試。</p>';
+                container.classList.remove('hidden');
+            } finally {
+                setLoading(btn, loader, null, false);
+            }
+        }
+        
+        async function handleQuizAnalysis() {
+            if (!quizState.wrongAnswers || quizState.wrongAnswers.length === 0) {
+                document.getElementById('quiz-analysis-response').textContent = "恭喜你全部答對了！不需要特別分析。";
+                document.getElementById('quiz-analysis-response-container').classList.remove('hidden');
+                return;
+            }
+
+            const wrongQuestionsText = quizState.wrongAnswers.map((q, i) => `${i+1}. ${q.question}`).join('\n');
+            const prompt = `一位學生正在學習「${quizState.topic}」，他在測驗中答錯了以下題目：\n${wrongQuestionsText}\n\n請以一個學習夥伴的友善語氣，為他提供：\n1. 簡要分析可能的知識盲點。\n2. 提出 2-3 個具體的學習建議或需要重新研讀的核心觀念。\n請以繁體中文回答。`;
+
+            await generateContent('analyze-quiz-btn', 'quiz-analysis-loader', 'quiz-analysis-response-container', 'quiz-analysis-response', prompt);
+        }
+
+        function startRoleplay() {
+            const scenario = document.getElementById('roleplay-scenario').value;
+            const aiRole = document.getElementById('roleplay-ai-role').value;
+            if (!scenario || !aiRole) { alert('請輸入模擬情境與 AI 角色！'); return; }
+
+            roleplayHistory = [{
+                role: "system",
+                content: `這是一個角色扮演模擬。情境是：${scenario}。你現在要扮演「${aiRole}」這個角色。請完全沉浸在你的角色中，根據使用者的回應進行自然的對話。不要跳出角色，不要提供總結或評論。`
+            }];
+            
+            document.getElementById('roleplay-chat-container').classList.remove('hidden');
+            document.getElementById('roleplay-chat-box').innerHTML = `<div class="text-center text-sm text-gray-500 p-2 bg-gray-100 rounded-md">模擬開始：${aiRole}</div>`;
+            document.getElementById('start-roleplay-btn').textContent = '🔄 重新開始';
+        }
+
+        async function handleRoleplayResponse() {
+            const userInput = document.getElementById('roleplay-user-input').value;
+            if (!userInput) return;
+
+            addMessageToChatbox(userInput, 'user');
+            document.getElementById('roleplay-user-input').value = '';
+            
+            roleplayHistory.push({ role: "user", content: userInput });
+
+            const loader = document.getElementById('roleplay-loader');
+            loader.classList.remove('hidden');
+            document.getElementById('roleplay-send-btn').disabled = true;
+
+            const prompt = roleplayHistory.map(turn => `${turn.role}: ${turn.content}`).join('\n') + "\nassistant:";
+            
+            try {
+                const aiResponse = await callGemini(prompt);
+                addMessageToChatbox(aiResponse, 'ai');
+                roleplayHistory.push({ role: "assistant", content: aiResponse });
+            } catch (error) {
+                console.error('Roleplay API error:', error);
+                addMessageToChatbox('抱歉，我好像有點反應不過來，我們可以再試一次嗎？', 'ai');
+            } finally {
+                loader.classList.add('hidden');
+                document.getElementById('roleplay-send-btn').disabled = false;
+            }
+        }
+
+        function addMessageToChatbox(message, sender) {
+            const chatBox = document.getElementById('roleplay-chat-box');
+            const messageDiv = document.createElement('div');
+            const bubble = document.createElement('div');
+            
+            bubble.classList.add('chat-bubble');
+            bubble.textContent = message;
+
+            if (sender === 'user') {
+                messageDiv.classList.add('flex', 'justify-end');
+                bubble.classList.add('user-bubble');
+            } else {
+                messageDiv.classList.add('flex', 'justify-start');
+                bubble.classList.add('ai-bubble');
+            }
+            
+            messageDiv.appendChild(bubble);
+            chatBox.appendChild(messageDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // --- UI & Utility Functions ---
+        async function generateContent(btnId, loaderId, containerId, responseElId, prompt) {
+            const btn = document.getElementById(btnId);
+            const loader = document.getElementById(loaderId);
+            const container = document.getElementById(containerId);
+            const responseEl = document.getElementById(responseElId);
+
+            setLoading(btn, loader, container, true);
+            try {
+                const text = await callGemini(prompt);
+                responseEl.textContent = text;
+                container.classList.remove('hidden');
+            } catch (error) {
+                console.error('Error in generateContent:', error);
+                responseEl.textContent = '抱歉，生成內容時發生錯誤。請稍後再試。';
+                container.classList.remove('hidden');
+            } finally {
+                setLoading(btn, loader, null, false);
+            }
+        }
+
+        function setLoading(btn, loader, container, isLoading) {
+            if (isLoading) {
+                loader.classList.remove('hidden');
+                if (container) container.classList.add('hidden');
+                if (btn) btn.disabled = true;
+            } else {
+                loader.classList.add('hidden');
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function renderDynamicQuiz(quizArray, topic) {
+            quizState = {
+                topic: topic,
+                questions: quizArray,
+                answeredCount: 0,
+                wrongAnswers: []
+            };
+            const container = document.getElementById('quizzer-response-container');
+            container.innerHTML = '';
+            quizArray.forEach((q, index) => {
+                const optionsHtml = q.options.map((opt, optIndex) => 
+                    `<div class="quiz-option border-2 border-gray-300 p-4 rounded-lg cursor-pointer hover:bg-indigo-100" onclick="checkDynamicAnswer(this, ${q.answerIndex}, ${index}, ${optIndex})">${opt}</div>`
+                ).join('');
+                container.innerHTML += `<div class="mb-6"><p class="text-lg font-semibold mb-4">${index + 1}. ${q.question}</p><div class="space-y-3">${optionsHtml}</div><div class="mt-4 font-bold"></div></div>`;
+            });
+        }
+
+        window.checkDynamicAnswer = function(element, correctIndex, questionIndex, selectedIndex) {
+            const parentOptions = element.parentElement;
+            if (parentOptions.dataset.answered) return;
+            parentOptions.dataset.answered = 'true';
+            const feedbackEl = parentOptions.nextElementSibling;
+            
+            if (selectedIndex === correctIndex) {
+                element.classList.add('correct');
+                feedbackEl.textContent = '答對了！';
+                feedbackEl.className = 'mt-4 font-bold text-green-600';
+            } else {
+                element.classList.add('incorrect');
+                const correctAnswerText = quizState.questions[questionIndex].options[correctIndex];
+                feedbackEl.textContent = `答錯了。正確答案是：「${correctAnswerText}」`;
+                feedbackEl.className = 'mt-4 font-bold text-red-500';
+                quizState.wrongAnswers.push(quizState.questions[questionIndex]);
+                parentOptions.children[correctIndex].classList.add('correct');
+            }
+            
+            quizState.answeredCount++;
+            if (quizState.answeredCount === quizState.questions.length) {
+                document.getElementById('quiz-analysis-container').classList.remove('hidden');
+            }
+        }
+
+        window.copyToClipboard = function(btn, elementId) {
+            const textToCopy = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const originalText = btn.textContent;
+                btn.textContent = '已複製!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            }).catch(err => {
+                console.error('無法複製文字: ', err);
+                alert('複製失敗，請手動複製。');
+            });
+        }
+        
+        // --- UI Tab/Accordion Setup ---
+        const companionTabsNav = document.getElementById('companion-tabs-nav');
+        companionTabsNav.addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                const tabId = e.target.dataset.tab;
+                companionTabsNav.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                document.getElementById('companion-tabs-content').querySelectorAll('.companion-tab-content').forEach(content => content.classList.add('hidden'));
+                document.getElementById(`${tabId}-content`).classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('accordion').addEventListener('click', (e) => {
+            const header = e.target.closest('.accordion-header');
+            if (header) {
+                const content = header.nextElementSibling;
+                const svg = header.querySelector('svg');
+                const isOpening = !content.style.maxHeight;
+                document.querySelectorAll('#accordion .accordion-content').forEach(item => {
+                    item.style.maxHeight = null;
+                    item.previousElementSibling.querySelector('svg').classList.remove('rotate-180');
+                });
+                if (isOpening) {
+                    content.style.maxHeight = content.scrollHeight + "px";
+                    svg.classList.add('rotate-180');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
